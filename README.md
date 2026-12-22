@@ -1,8 +1,8 @@
-# 🌊 FloodGuard AI – Flood Prediction & Early Warning System for Nepal
+# FloodGuard AI – Flood Prediction & Early Warning System for Nepal
 
 **An AI-assisted flood monitoring and early warning web application designed to help monitor rainfall, river conditions, and potential flood risks across Nepal.**
 
-## 📌 About the Project
+##  About the Project
 
 FloodGuard AI is a web-based flood monitoring and prediction project developed to provide information about river conditions, rainfall, and possible flood risks in different locations of Nepal.
 
@@ -10,7 +10,7 @@ The application collects live weather and river discharge information from publi
 
 The main goal of this project is to support flood awareness, preparedness, and early warning by presenting important information through a simple and user-friendly dashboard.
 
-## ✨ Features
+## Features
 
 - **Flood Dashboard:** Displays an overview of flood risks and weather conditions.
 - **Live Flood Monitoring:** Monitors river discharge and rainfall at selected locations.
@@ -55,7 +55,7 @@ Used for:
 
 **Note:** ChatGPT and OpenCode were used as development assistants. The application's current flood risk calculations are implemented using JavaScript logic and live API data, rather than a separately trained machine learning model.
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 FloodGuard-AI/
@@ -74,7 +74,7 @@ FloodGuard-AI/
 └── README.md           # Project documentation
 ```
 
-## 🌐 Live Data Sources
+## Live Data Sources
 
 The application uses public data services:
 
@@ -84,7 +84,7 @@ The application uses public data services:
 
 These services provide weather forecasts, rainfall information, and model-based river discharge data.
 
-## 🚀 How to Run the Project
+## How to Run the Project
 
 1. Clone the repository:
 
@@ -104,7 +104,7 @@ cd star
 
 5. Navigate through the dashboard to explore flood monitoring, prediction, alerts, maps, and historical information.
 
-## ⚙️ How It Works
+## How It Works
 
 1. The application loads monitored river station information.
 2. JavaScript fetches weather and river discharge data from Open-Meteo APIs.
@@ -112,7 +112,7 @@ cd star
 4. JavaScript calculates an estimated flood risk level.
 5. The dashboard displays monitoring information and generates alerts when risk thresholds are reached.
 
-## ⚠️ Important Disclaimer
+## Important Disclaimer
 
 FloodGuard AI is an educational and experimental prototype.
 
@@ -123,13 +123,13 @@ FloodGuard AI is an educational and experimental prototype.
 
 Always follow official government warnings and emergency instructions during flood situations.
 
-## 🎯 Project Objective
+## Project Objective
 
 The objective of FloodGuard AI is to explore how web technologies, live weather information, and automated risk assessment can be combined to support flood awareness and disaster preparedness in Nepal.
 
-## 👨‍💻 Developer
+## Developer
 
-**Developed by:** Aarogya Basnet
+**Developed by:** Suprina,Aarogya,Shatakshee
 
 **Project Name:** FloodGuard AI
 
@@ -137,10 +137,10 @@ The objective of FloodGuard AI is to explore how web technologies, live weather 
 
 **Development Assistance:** ChatGPT and OpenCode
 
-## 📜 License
+## License
 
 This project is intended for educational and research purposes. A formal open-source license can be added to the repository separately.
 
 ---
 
-**Made with ❤️ to support flood awareness and preparedness in Nepal.**
+**Made with love to support flood awareness and preparedness in Nepal.**
