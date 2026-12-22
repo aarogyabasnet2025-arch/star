@@ -1,0 +1,422 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FloodGuard AI - Flood Prediction & Early Warning for Nepal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">&#9875;</div>
+        <div>
+          <h1>FloodGuard AI</h1>
+          <p>Nepal Early Warning</p>
+        </div>
+      </div>
+      <div class="nav-label">Platform</div>
+      <nav class="nav">
+        <a href="index.html" class="active">Dashboard</a>
+        <a href="monitoring.html">Flood Monitoring</a>
+        <a href="prediction.html">AI Prediction</a>
+        <a href="map.html">Live Flood Map</a>
+        <a href="alerts.html">Alert System <span class="badge" id="navAlertBadge">...</span></a>
+        <a href="history.html">Historical Data</a>
+        <a href="about.html">About</a>
+      </nav>
+      <div class="sidebar-note">
+        <strong style="color:#6ee7b7;">Live data mode</strong>
+        Weather and river discharge are fetched from live public APIs (Open-Meteo). Risk thresholds are reference values for this prototype.
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="mobile-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">&#9776;</button>
+        <div class="m-title">FloodGuard AI</div>
+        <div style="font-size:12px;color:#6ee7b7;">Live data</div>
+      </div>
+
+      <header class="topbar">
+        <div>
+          <div class="tagline">AI-powered flood preparedness for Nepal</div>
+          <div class="sub">Monitoring rivers, rainfall and risk in one place</div>
+        </div>
+        <div class="topbar-right">
+          <div>Data status</div>
+          <div class="time"><span id="dataStatus" style="color:#fde68a;">Loading live data...</span></div>
+        </div>
+      </header>
+
+      <main class="content">
+        <p class="page-label">National situational overview</p>
+        <h2 class="page-title">Flood Dashboard</h2>
+        <p class="page-desc">Live overview of rainfall and river conditions across monitored locations in Nepal. Data is fetched from public APIs and used to estimate flood risk.</p>
+
+        <div class="demo-banner" id="liveBanner">
+          <strong>Live data:</strong> Loading weather and river discharge data...
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <button class="btn btn-outline" id="refreshBtn">Refresh live data</button>
+        </div>
+
+        <div class="cards">
+          <div class="card orange">
+            <div class="card-label">Current flood risk (national)</div>
+            <div class="card-value" id="statRisk">--</div>
+            <div class="card-note">Based on highest-risk monitored station</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Average rainfall (today)</div>
+            <div class="card-value" id="statRain">-- <span>mm</span></div>
+            <div class="card-note">Live from Open-Meteo (station locations)</div>
+          </div>
+          <div class="card orange">
+            <div class="card-label">Highest river discharge</div>
+            <div class="card-value" id="statLevel">-- <span>m³/s</span></div>
+            <div class="card-note" id="statLevelNote">Loading...</div>
+          </div>
+          <div class="card danger">
+            <div class="card-label">Active alerts (auto)</div>
+            <div class="card-value" id="statAlerts">--</div>
+            <div class="card-note" id="statSensors">--</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>River discharge (live)</h2>
+                <p>Latest river discharge from GloFAS via Open-Meteo Flood API (m³/s)</p>
+              </div>
+              <a class="btn btn-outline" href="monitoring.html">View monitoring</a>
+            </div>
+            <div class="panel-body" id="riverLevelsChart">
+              <p class="muted">Loading live river data...</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Weather snapshot (live)</h2>
+                <p id="weatherLocation">Selected station area</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="info-box" style="margin-bottom:14px;">
+                <div style="font-size:28px; font-weight:bold; color:#fff;" id="wTemp">--°C</div>
+                <div style="color:#9bb5d6;" id="wDesc">Loading live weather...</div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="info-box"><div class="muted" style="font-size:12px;">Humidity</div><div style="font-size:20px;font-weight:bold;color:#fff;" id="wHumidity">--</div></div>
+                <div class="info-box"><div class="muted" style="font-size:12px;">Wind</div><div style="font-size:20px;font-weight:bold;color:#fff;" id="wWind">--</div></div>
+                <div class="info-box"><div class="muted" style="font-size:12px;">Rain (today)</div><div style="font-size:20px;font-weight:bold;color:#fff;" id="wRain">--</div></div>
+                <div class="info-box"><div class="muted" style="font-size:12px;">Forecast rain</div><div style="font-size:20px;font-weight:bold;color:#fff;" id="wForecastRain">--</div></div>
+              </div>
+              <p style="margin-top:14px; font-size:13px; color:#9bb5d6; line-height:1.6;" id="wOutlook">Live weather is fetched from Open-Meteo for monitored station locations.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>What kind of flood may occur</h2>
+                <p>Live-data-based estimate (prototype) for the highest-risk station</p>
+              </div>
+            </div>
+            <div class="panel-body" id="floodTypeBox">
+              <p class="muted">Loading...</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>What floods have done before</h2>
+                <p>Historical reference for the selected area/river</p>
+              </div>
+            </div>
+            <div class="panel-body" id="pastImpactBox">
+              <p class="muted">Loading...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Recent alerts (auto)</h2>
+                <p>Alerts generated from current live risk levels</p>
+              </div>
+              <a class="btn btn-outline" href="alerts.html">All alerts</a>
+            </div>
+            <div class="panel-body" id="recentAlerts">
+              <p class="muted">Loading...</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Rainfall by station (today)</h2>
+                <p>Live daily precipitation (mm)</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="bar-chart" id="rainChart"></div>
+              <p class="muted" style="font-size:12px; margin-top:10px;">Live precipitation totals from Open-Meteo for each station location.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Monitored stations at a glance</h2>
+              <p>Live river discharge and rainfall for monitored locations</p>
+            </div>
+            <a class="btn btn-outline" href="map.html">Open map</a>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Station</th>
+                    <th>River</th>
+                    <th>Discharge (live)</th>
+                    <th>Rainfall today</th>
+                    <th>Trend</th>
+                    <th>Risk</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="stationTableBody">
+                  <tr><td colspan="7" class="muted">Loading live data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="muted" style="font-size:12px; margin-top:10px;">Discharge is from GloFAS (Open-Meteo Flood API). Risk is an estimate using reference thresholds (prototype).</p>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        FloodGuard AI &bull; Live weather: Open-Meteo &bull; River discharge: Open-Meteo Flood API (GloFAS) &bull; Prototype
+      </footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    function buildAutoAlerts() {
+      // Build simple alerts from live station risk (so alerts reflect live data)
+      var alerts = [];
+      for (var i = 0; i < STATIONS.length; i++) {
+        var s = STATIONS[i];
+        var r = getRisk(s);
+        if (r === "High" || r === "Critical" || (r === "Moderate" && s.trend === "rising")) {
+          alerts.push({
+            id: "AUTO-" + s.id,
+            title: r + " flood risk at " + s.name,
+            location: s.district + ", " + s.province,
+            river: s.river,
+            severity: r,
+            time: s.updated,
+            status: (r === "High" || r === "Critical") ? "Active" : "Monitoring",
+            message: "Live discharge is " + s.discharge.toLocaleString() + " m³/s (reference danger " + s.danger.toLocaleString() + " m³/s). Rainfall today: " + s.rain + " mm. Trend: " + s.trend + ".",
+            action: (r === "High" || r === "Critical") ? "Stay alert, avoid river banks, and follow local authority guidance." : "Monitor updates and prepare for possible worsening."
+          });
+        }
+      }
+      // sort by severity
+      var rank = { Critical: 3, High: 2, Moderate: 1, Low: 0 };
+      alerts.sort(function(a,b){ return rank[b.severity] - rank[a.severity]; });
+      // keep global ALERTS in sync for other pages in this session
+      if (alerts.length > 0) {
+        ALERTS.length = 0;
+        for (var j = 0; j < alerts.length; j++) ALERTS.push(alerts[j]);
+      } else {
+        ALERTS.length = 0;
+        ALERTS.push({ id:"AUTO-OK", title:"No elevated flood risk detected", location:"Monitored stations", river:"Multiple rivers", severity:"Low", time: new Date().toLocaleString(), status:"Cleared", message:"Current live readings do not cross the prototype warning thresholds.", action:"Continue routine monitoring." });
+      }
+      return ALERTS;
+    }
+
+    function weatherText(code) {
+      if (code === 0) return "Clear sky";
+      if (code <= 3) return "Partly cloudy";
+      if (code <= 48) return "Fog / mist";
+      if (code <= 57) return "Drizzle";
+      if (code <= 67) return "Rain";
+      if (code <= 77) return "Snow";
+      if (code <= 82) return "Rain showers";
+      if (code >= 95) return "Thunderstorm";
+      return "Variable conditions";
+    }
+
+    function renderDashboard() {
+      var totalRain = 0;
+      var highest = STATIONS[0];
+      var onlineCount = 0;
+      var highestRisk = "Low";
+      var riskRank = { Low: 0, Moderate: 1, High: 2, Critical: 3 };
+
+      for (var i = 0; i < STATIONS.length; i++) {
+        var s = STATIONS[i];
+        var r = getRisk(s);
+        s._risk = r;
+        totalRain += (Number(s.rain) || 0);
+        if (s.status === "online") onlineCount++;
+        if ((s.discharge / s.danger) > (highest.discharge / highest.danger)) highest = s;
+        if (riskRank[r] > riskRank[highestRisk]) highestRisk = r;
+      }
+
+      var avgRain = (totalRain / STATIONS.length).toFixed(1);
+      document.getElementById("statRisk").textContent = highestRisk;
+      document.getElementById("statRain").innerHTML = avgRain + ' <span>mm</span>';
+      document.getElementById("statLevel").innerHTML = Math.round(highest.discharge).toLocaleString() + ' <span>m³/s</span>';
+      document.getElementById("statLevelNote").textContent = highest.river + " - " + highest.name;
+
+      var alerts = buildAutoAlerts();
+      var activeAlerts = alerts.filter(function(a){ return a.status === "Active"; }).length;
+      document.getElementById("statAlerts").textContent = activeAlerts;
+      document.getElementById("statSensors").textContent = onlineCount + "/" + STATIONS.length + " stations loaded live";
+      document.getElementById("navAlertBadge").textContent = activeAlerts + " active";
+
+      var riskCard = document.getElementById("statRisk").parentElement;
+      riskCard.className = "card " + (highestRisk === "Critical" ? "danger" : highestRisk === "High" ? "orange" : highestRisk === "Moderate" ? "warn" : "good");
+
+      // River discharge bars
+      var chart = document.getElementById("riverLevelsChart");
+      var html = "";
+      for (var j = 0; j < STATIONS.length; j++) {
+        var st = STATIONS[j];
+        var risk = getRisk(st);
+        var pct = Math.min((st.discharge / st.danger) * 100, 130);
+        var fillClass = risk === "Critical" ? "critical" : risk === "High" ? "high" : risk === "Moderate" ? "moderate" : "low";
+        html += '<div class="level-row">';
+        html += '  <div class="level-top"><span style="color:#e6effb;">' + st.river + ' <span class="muted" style="font-size:12px;">(' + st.name + ')</span></span>';
+        html += '  <span><strong style="color:#fff;">' + Math.round(st.discharge).toLocaleString() + ' m³/s</strong> <span class="muted">/ ' + Math.round(st.danger).toLocaleString() + ' ref</span></span></div>';
+        html += '  <div class="level-track"><div class="level-fill ' + fillClass + '" style="width:' + Math.min(pct,100) + '%"></div></div>';
+        html += '</div>';
+      }
+      html += '<p class="muted" style="font-size:12px;margin-top:8px;">Live discharge from GloFAS (Open-Meteo Flood API). "Ref" is a prototype reference threshold, not an official danger level.</p>';
+      chart.innerHTML = html;
+
+      // Alerts
+      var alertsEl = document.getElementById("recentAlerts");
+      var ahtml = "";
+      var showAlerts = alerts.slice(0, 3);
+      for (var k = 0; k < showAlerts.length; k++) {
+        var a = showAlerts[k];
+        ahtml += '<div class="alert-item">';
+        ahtml += '  <div class="alert-top"><h3>' + a.title + '</h3><span class="' + riskClass(a.severity) + '">' + a.severity + '</span></div>';
+        ahtml += '  <p>' + a.message + '</p>';
+        ahtml += '  <div class="alert-meta">' + a.location + ' &bull; ' + a.time + ' &bull; ' + a.status + '</div>';
+        ahtml += '</div>';
+      }
+      alertsEl.innerHTML = ahtml;
+
+      // Rain chart
+      var maxRain = 10;
+      for (var m = 0; m < STATIONS.length; m++) if (STATIONS[m].rain > maxRain) maxRain = STATIONS[m].rain;
+      maxRain = Math.max(maxRain, 10);
+      var rhtml = "";
+      for (var n = 0; n < STATIONS.length; n++) {
+        var d = STATIONS[n];
+        var h = Math.round((d.rain / maxRain) * 100);
+        rhtml += '<div class="bar-wrap">';
+        rhtml += '  <div class="bar-value">' + d.rain + '</div>';
+        rhtml += '  <div class="bar" style="height:' + Math.max(h,2) + '%"></div>';
+        rhtml += '  <div class="bar-label" style="font-size:10px;">' + d.river.split(" ")[0] + '</div>';
+        rhtml += '</div>';
+      }
+      document.getElementById("rainChart").innerHTML = rhtml;
+
+      // Weather snapshot (use highest-risk station)
+      var ws = highest._weather || {};
+      document.getElementById("weatherLocation").textContent = highest.name + " area (" + highest.district + ")";
+      document.getElementById("wTemp").textContent = (ws.temp != null ? Math.round(ws.temp) + "°C" : "--");
+      document.getElementById("wDesc").textContent = weatherText(ws.weatherCode) + " • " + highest.river;
+      document.getElementById("wHumidity").textContent = (ws.humidity != null ? ws.humidity + "%" : "--");
+      document.getElementById("wWind").textContent = (ws.wind != null ? Math.round(ws.wind) + " km/h" : "--");
+      document.getElementById("wRain").textContent = (highest.rain != null ? highest.rain + " mm" : "--");
+      document.getElementById("wForecastRain").textContent = (highest.forecastRain != null ? highest.forecastRain + " mm" : "--");
+      document.getElementById("wOutlook").innerHTML = "<strong style='color:#d7e8ff;'>Live:</strong> Weather from Open-Meteo for " + highest.name + ". River discharge from GloFAS model via Open-Meteo Flood API. Forecast rain shown as next-day max.";
+
+      // Expected flood type (live-data-based heuristic)
+      var ft = getFloodType(highest);
+      var impacts = getFloodImpacts(ft.type);
+      var ftHtml = "";
+      ftHtml += '<div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">';
+      ftHtml += '  <span class="risk" style="background:' + ft.color + '22; color:' + ft.color + '; border-color:' + ft.color + '55;">' + ft.type + '</span>';
+      ftHtml += '</div>';
+      ftHtml += '<p style="color:#d7e8ff; font-size:14px; margin-bottom:12px;">' + ft.detail + '</p>';
+      ftHtml += '<p class="muted" style="font-size:12px; margin-bottom:8px;">Based on: discharge ' + Math.round(highest.discharge).toLocaleString() + ' m³/s (ref danger ' + Math.round(highest.danger).toLocaleString() + '), rain today ' + highest.rain + ' mm, forecast ' + (highest.forecastRain||0) + ' mm, trend ' + highest.trend + '.</p>';
+      ftHtml += '<div style="margin-top:10px;"><p style="color:#fff; font-size:13px; font-weight:bold; margin-bottom:6px;">Possible impacts if this happens:</p><ul class="check-list">';
+      for (var ii=0; ii<impacts.length; ii++) ftHtml += '<li>' + impacts[ii] + '</li>';
+      ftHtml += '</ul></div>';
+      ftHtml += '<p class="muted" style="font-size:11px; margin-top:10px;">Prototype estimate only (not an official forecast).</p>';
+      document.getElementById("floodTypeBox").innerHTML = ftHtml;
+
+      // Past flood impact (historical reference for this river/area)
+      var history = {
+        "Koshi River": { when: "August 2008 (Koshi breach) / 2017 floods", impact: "Major embankment breach and widespread inundation displaced tens of thousands in Sunsari/Saptari and Bihar (India side). Homes, farms and roads were destroyed; long recovery period." },
+        "Narayani River": { when: "2017 Terai floods / recurring monsoon floods", impact: "Overbank flooding inundated settlements and farmland in Chitwan/Nawalparasi areas, damaged houses, roads and crops, and disrupted transport." },
+        "Karnali River": { when: "2014 & 2017 floods (Kailali/Bardiya)", impact: "Floodwaters swept through low-lying villages, damaging homes, displacing families, destroying crops and affecting livestock." },
+        "Bagmati River": { when: "2024 Kathmandu Valley floods / recurring urban floods", impact: "Urban flooding and bank overflow damaged houses and roads, disrupted transport, and caused casualties and property loss in valley settlements." },
+        "West Rapti River": { when: "2014 & 2017 Banke floods", impact: "River overflow flooded villages and farmland, damaged homes and crops, and forced temporary displacement in low-lying areas." },
+        "Babai River": { when: "2014 Bardiya floods", impact: "Flooding inundated communities and farmland, damaged infrastructure and affected livelihoods in Bardiya." },
+        "Kankai River": { when: "Recurring monsoon floods (Jhapa)", impact: "Seasonal flooding and erosion damaged farmland, riverbank settlements and local roads." },
+        "Bishnumati River": { when: "2024 Kathmandu floods / recurring urban flooding", impact: "Urban flash flooding waterlogged neighborhoods, entered homes, and damaged property and roads." }
+      };
+      var h = history[highest.river] || { when: "Past monsoon seasons", impact: "Flooding in this area has previously damaged homes, crops and roads and disrupted local communities." };
+      var ph = "";
+      ph += '<p style="color:#fff; font-weight:bold; margin-bottom:6px;">' + highest.river + ' (' + highest.district + ')</p>';
+      ph += '<p style="color:#7fc0ff; font-size:13px; margin-bottom:10px;">' + h.when + '</p>';
+      ph += '<p style="color:#d7e8ff; font-size:14px; line-height:1.7; margin-bottom:12px;">' + h.impact + '</p>';
+      ph += '<div class="warn-box" style="font-size:12px;"><strong>Note:</strong> This is a simplified historical reference summary for awareness. For official records see DHM/NDRRMA reports.</div>';
+      document.getElementById("pastImpactBox").innerHTML = ph;
+
+      // Table
+      var tbody = document.getElementById("stationTableBody");
+      var thtml = "";
+      for (var t = 0; t < STATIONS.length; t++) {
+        var st2 = STATIONS[t];
+        var risk2 = getRisk(st2);
+        var trendIcon = st2.trend === "rising" ? "&#8593;" : st2.trend === "falling" ? "&#8595;" : "&#8594;";
+        var trendColor = st2.trend === "rising" ? "#fdba74" : st2.trend === "falling" ? "#6ee7b7" : "#9bb5d6";
+        var statusColor = st2.status === "online" ? "#6ee7b7" : st2.status === "loading" ? "#fde047" : "#fca5a5";
+        thtml += '<tr>';
+        thtml += '  <td><strong style="color:#fff;">' + st2.name + '</strong><div class="muted" style="font-size:12px;">' + st2.district + ', ' + st2.province + '</div></td>';
+        thtml += '  <td>' + st2.river + '</td>';
+        thtml += '  <td><strong style="color:#fff;">' + Math.round(st2.discharge).toLocaleString() + ' m³/s</strong> <span class="muted">/ ' + Math.round(st2.danger).toLocaleString() + '</span></td>';
+        thtml += '  <td>' + st2.rain + ' mm</td>';
+        thtml += '  <td style="color:' + trendColor + ';">' + trendIcon + ' ' + st2.trend + '</td>';
+        thtml += '  <td><span class="' + riskClass(risk2) + '">' + risk2 + '</span></td>';
+        thtml += '  <td style="color:' + statusColor + ';">' + st2.status + '</td>';
+        thtml += '</tr>';
+      }
+      tbody.innerHTML = thtml;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      renderDashboard(); // show initial state
+      loadLiveData().then(renderDashboard);
+      document.getElementById("refreshBtn").addEventListener("click", function() {
+        loadLiveData().then(renderDashboard);
+      });
+    });
+  </script>
+</body>
+</html>

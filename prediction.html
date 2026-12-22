@@ -1,0 +1,292 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Flood Prediction - FloodGuard AI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">&#9875;</div>
+        <div>
+          <h1>FloodGuard AI</h1>
+          <p>Nepal Early Warning</p>
+        </div>
+      </div>
+      <div class="nav-label">Platform</div>
+      <nav class="nav">
+        <a href="index.html">Dashboard</a>
+        <a href="monitoring.html">Flood Monitoring</a>
+        <a href="prediction.html" class="active">AI Prediction</a>
+        <a href="map.html">Live Flood Map</a>
+        <a href="alerts.html">Alert System <span class="badge" id="navAlertBadge">...</span></a>
+        <a href="history.html">Historical Data</a>
+        <a href="about.html">About</a>
+      </nav>
+      <div class="sidebar-note">
+        <strong style="color:#6ee7b7;">Live data mode</strong>
+        Inputs can be prefilled from live API data. The risk score formula is a demo (not a validated ML model).
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="mobile-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">&#9776;</button>
+        <div class="m-title">FloodGuard AI</div>
+        <div style="font-size:12px;color:#6ee7b7;">Live data</div>
+      </div>
+
+      <header class="topbar">
+        <div>
+          <div class="tagline">AI-assisted risk assessment</div>
+          <div class="sub">Estimate flood risk using live inputs + a demo formula</div>
+        </div>
+        <div class="topbar-right">
+          <div>Data status</div>
+          <div class="time"><span id="dataStatus" style="color:#fde68a;">Loading live data...</span></div>
+        </div>
+      </header>
+
+      <main class="content">
+        <p class="page-label">AI-assisted risk assessment</p>
+        <h2 class="page-title">AI Flood Prediction</h2>
+        <p class="page-desc">Estimate flood risk using live rainfall and river discharge data (from Open-Meteo APIs) combined with user-adjustable factors. The score is calculated with a transparent demo formula.</p>
+
+        <div class="demo-banner" id="liveBanner">
+          <strong>Live data:</strong> Loading live weather and river discharge data...
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <button class="btn btn-outline" id="refreshBtn">Refresh live data</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Prediction inputs</h2>
+                <p>Prefilled from live data (you can adjust)</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="field">
+                <label for="stationSelect">Monitoring station / area</label>
+                <select id="stationSelect"></select>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="rainInput">Rainfall today (live): <strong id="rainVal">0</strong> mm</label>
+                  <input type="range" id="rainInput" min="0" max="200" value="0">
+                </div>
+                <div class="field">
+                  <label for="levelInput">River discharge (% of reference danger): <strong id="levelVal">0</strong>%</label>
+                  <input type="range" id="levelInput" min="0" max="150" value="0">
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="riseInput">Rate of rise (estimated): <strong id="riseVal">0</strong> cm/hr equivalent</label>
+                  <input type="range" id="riseInput" min="-10" max="25" value="0">
+                </div>
+                <div class="field">
+                  <label for="soilInput">Soil moisture saturation (estimate): <strong id="soilVal">60</strong>%</label>
+                  <input type="range" id="soilInput" min="0" max="100" value="60">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="forecastInput">Forecast rainfall (next 24h, live): <strong id="forecastVal">0</strong> mm</label>
+                <input type="range" id="forecastInput" min="0" max="200" value="0">
+              </div>
+
+              <button class="btn" id="calcBtn">Run risk assessment</button>
+              <p class="muted" style="font-size:12px; margin-top:10px;">Rainfall/discharge are loaded from live APIs when available. The final score uses a simple transparent demo formula (not a validated ML model).</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Predicted risk</h2>
+                <p>Demo formula result (using live inputs)</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="result-box" id="resultBox">
+                <div class="label">Estimated flood risk</div>
+                <div class="score" id="resultLevel">--</div>
+                <div class="result-bar"><div class="result-bar-fill" id="resultBar" style="width:0%;"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; color:#8fb2da;">
+                  <span>Risk score</span>
+                  <span id="resultScore">0 / 100</span>
+                </div>
+                <p style="margin-top:10px; font-size:12px; color:#9bb5d6;" id="resultStation">Select a station</p>
+              </div>
+
+              <div class="warn-box" style="margin-bottom:16px;">
+                <strong>Important:</strong> Inputs are based on live public API data where available, but the risk score is a <strong>demo formula</strong> (not a validated ML model). Do not use for real emergency decisions.
+              </div>
+
+              <h3 style="font-size:15px; color:#fff; margin-bottom:10px;">Recommended actions</h3>
+              <ul class="check-list" id="actionList"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Why this risk level?</h2>
+              <p>Factor contributions to the demo score</p>
+            </div>
+          </div>
+          <div class="panel-body" id="factorList"></div>
+        </div>
+      </main>
+
+      <footer class="footer">FloodGuard AI &bull; Live weather: Open-Meteo &bull; River discharge: Open-Meteo Flood API (GloFAS) &bull; Prototype</footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    function initPrediction() {
+      var select = document.getElementById("stationSelect");
+
+      function populateStations() {
+        var current = select.value;
+        select.innerHTML = "";
+        for (var i = 0; i < STATIONS.length; i++) {
+          var s = STATIONS[i];
+          var opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.name + " - " + s.river + " (" + s.district + ")";
+          select.appendChild(opt);
+        }
+        if (current) select.value = current;
+        if (!select.value) select.value = "KAN-004";
+      }
+
+      function getStation() {
+        var id = select.value;
+        for (var i = 0; i < STATIONS.length; i++) if (STATIONS[i].id === id) return STATIONS[i];
+        return STATIONS[0];
+      }
+
+      function loadStationDefaults() {
+        var s = getStation();
+        document.getElementById("rainInput").value = Math.round(Number(s.rain) || 0);
+        var pct = s.danger ? Math.round((s.discharge / s.danger) * 100) : 0;
+        document.getElementById("levelInput").value = Math.max(0, Math.min(150, pct));
+        var rise = s.trend === "rising" ? 6 : s.trend === "falling" ? -1 : 1;
+        document.getElementById("riseInput").value = rise;
+        // soil moisture: simple estimate based on recent rain
+        var soil = Math.min(100, 40 + Math.round((Number(s.rain) || 0) * 0.6));
+        document.getElementById("soilInput").value = soil;
+        // forecast: use current day rain as a simple live proxy
+        document.getElementById("forecastVal").value = Math.round(Number(s.rain) || 0);
+        document.getElementById("forecastInput").value = Math.round(Number(s.rain) || 0);
+        syncLabels();
+        calculate();
+      }
+
+      function syncLabels() {
+        document.getElementById("rainVal").textContent = document.getElementById("rainInput").value;
+        document.getElementById("levelVal").textContent = document.getElementById("levelInput").value;
+        document.getElementById("riseVal").textContent = document.getElementById("riseInput").value;
+        document.getElementById("soilVal").textContent = document.getElementById("soilInput").value;
+        document.getElementById("forecastVal").textContent = document.getElementById("forecastInput").value;
+      }
+
+      function calculate() {
+        var rain = Number(document.getElementById("rainInput").value);
+        var levelPct = Number(document.getElementById("levelInput").value);
+        var rise = Number(document.getElementById("riseInput").value);
+        var soil = Number(document.getElementById("soilInput").value);
+        var forecast = Number(document.getElementById("forecastInput").value);
+
+        // Simple transparent demo formula (NOT a validated ML model)
+        var rainScore = Math.min(rain / 150, 1) * 30;
+        var levelScore = Math.min(levelPct / 120, 1) * 30;
+        var riseScore = Math.min(Math.max(rise, 0) / 20, 1) * 15;
+        var soilScore = Math.min(soil / 100, 1) * 10;
+        var forecastScore = Math.min(forecast / 150, 1) * 15;
+        var total = Math.round(rainScore + levelScore + riseScore + soilScore + forecastScore);
+
+        var level = "Low";
+        if (total >= 75) level = "Critical";
+        else if (total >= 55) level = "High";
+        else if (total >= 30) level = "Moderate";
+
+        var color = riskColor(level);
+        document.getElementById("resultLevel").textContent = level;
+        document.getElementById("resultLevel").style.color = color;
+        document.getElementById("resultScore").textContent = total + " / 100";
+        document.getElementById("resultBar").style.width = total + "%";
+        document.getElementById("resultBar").style.background = color;
+        document.getElementById("resultBox").style.borderColor = color;
+
+        var st = getStation();
+        document.getElementById("resultStation").textContent = "For " + st.name + " (" + st.river + ") • Live discharge: " + Math.round(st.discharge).toLocaleString() + " m³/s, rain today: " + st.rain + " mm";
+
+        var factors = [
+          { name: "Rainfall (today, live)", value: Math.round(rainScore), max: 30, detail: rain + " mm" },
+          { name: "River discharge (live)", value: Math.round(levelScore), max: 30, detail: levelPct + "% of reference danger" },
+          { name: "Rate of rise (estimate)", value: Math.round(riseScore), max: 15, detail: (rise > 0 ? "+" : "") + rise },
+          { name: "Soil saturation (estimate)", value: Math.round(soilScore), max: 10, detail: soil + "%" },
+          { name: "Forecast rain (live)", value: Math.round(forecastScore), max: 15, detail: forecast + " mm" }
+        ];
+        var fhtml = "";
+        for (var i = 0; i < factors.length; i++) {
+          var f = factors[i];
+          var pct = Math.round((f.value / f.max) * 100);
+          var barCol = pct >= 75 ? "#f87171" : pct >= 50 ? "#fb923c" : pct >= 30 ? "#facc15" : "#34d399";
+          fhtml += '<div class="factor">';
+          fhtml += '  <div class="factor-top"><span>' + f.name + ' <span class="muted">(' + f.detail + ')</span></span><span><strong>' + f.value + '</strong><span class="muted">/' + f.max + '</span></span></div>';
+          fhtml += '  <div class="factor-track"><div class="factor-fill" style="width:' + pct + '%;background:' + barCol + ';"></div></div>';
+          fhtml += '</div>';
+        }
+        fhtml += '<p class="muted" style="font-size:12px;margin-top:10px;">Higher bars mean a larger contribution to risk in this demo formula. Live inputs come from Open-Meteo APIs.</p>';
+        document.getElementById("factorList").innerHTML = fhtml;
+
+        var actions = {
+          Low: ["Continue routine monitoring of river and rainfall updates.", "Keep drainage channels clear in local communities.", "Review household emergency contacts."],
+          Moderate: ["Stay alert for official notices over the next 12-24 hours.", "Secure livestock and move valuables above ground level in low areas.", "Avoid unnecessary travel near river banks."],
+          High: ["Prepare an evacuation kit (water, food, medicines, documents, torch).", "Move people, livestock and valuables to safer ground where possible.", "Avoid crossing flooded roads or bridges; follow local instructions."],
+          Critical: ["Evacuate from flood-prone/low-lying areas immediately when instructed.", "Do not enter flood water; stay on higher ground.", "Contact local disaster authorities and emergency services for assistance."]
+        };
+        var al = actions[level];
+        var ahtml = "";
+        for (var k = 0; k < al.length; k++) ahtml += "<li>" + al[k] + "</li>";
+        document.getElementById("actionList").innerHTML = ahtml;
+      }
+
+      populateStations();
+      select.addEventListener("change", loadStationDefaults);
+      var inputs = ["rainInput","levelInput","riseInput","soilInput","forecastInput"];
+      for (var j = 0; j < inputs.length; j++) {
+        document.getElementById(inputs[j]).addEventListener("input", function(){ syncLabels(); calculate(); });
+      }
+      document.getElementById("calcBtn").addEventListener("click", function(){ syncLabels(); calculate(); });
+      document.getElementById("refreshBtn").addEventListener("click", function(){ loadLiveData().then(function(){ populateStations(); loadStationDefaults(); updateBadge(); }); });
+
+      // initial load
+      loadStationDefaults();
+      loadLiveData().then(function(){ populateStations(); loadStationDefaults(); updateBadge(); });
+
+      function updateBadge() {
+        var active = STATIONS.filter(function(s){ var r=getRisk(s); return r==="High"||r==="Critical"; }).length;
+        var badge = document.getElementById("navAlertBadge");
+        if (badge) badge.textContent = active + " active";
+      }
+    }
+    document.addEventListener("DOMContentLoaded", initPrediction);
+  </script>
+</body>
+</html>

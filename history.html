@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historical Data - FloodGuard AI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">&#9875;</div>
+        <div>
+          <h1>FloodGuard AI</h1>
+          <p>Nepal Early Warning</p>
+        </div>
+      </div>
+      <div class="nav-label">Platform</div>
+      <nav class="nav">
+        <a href="index.html">Dashboard</a>
+        <a href="monitoring.html">Flood Monitoring</a>
+        <a href="prediction.html">AI Prediction</a>
+        <a href="map.html">Live Flood Map</a>
+        <a href="alerts.html">Alert System <span class="badge" id="navAlertBadge">...</span></a>
+        <a href="history.html" class="active">Historical Data</a>
+        <a href="about.html">About</a>
+      </nav>
+      <div class="sidebar-note">
+        <strong style="color:#6ee7b7;">Live data mode</strong>
+        Historical charts are fetched live from Open-Meteo APIs for the selected station.
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="mobile-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">&#9776;</button>
+        <div class="m-title">FloodGuard AI</div>
+        <div style="font-size:12px;color:#6ee7b7;">Live data</div>
+      </div>
+
+      <header class="topbar">
+        <div>
+          <div class="tagline">Records & trends</div>
+          <div class="sub">Live historical rainfall and river discharge</div>
+        </div>
+        <div class="topbar-right">
+          <div>Data status</div>
+          <div class="time"><span id="dataStatus" style="color:#fde68a;">Loading live data...</span></div>
+        </div>
+      </header>
+
+      <main class="content">
+        <p class="page-label">Records & trends</p>
+        <h2 class="page-title">Historical Data</h2>
+        <p class="page-desc">View live-fetched historical rainfall and river discharge for monitored stations. Data comes from Open-Meteo APIs.</p>
+
+        <div class="demo-banner" id="liveBanner">
+          <strong>Live data:</strong> Loading historical data from Open-Meteo...
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Station history (live)</h2>
+              <p>Select a station to load recent rainfall and river discharge from APIs</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <select id="stationSelect" style="width:auto; min-width:220px;"></select>
+              <button class="btn btn-outline" id="loadBtn">Load history</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <p class="muted" id="historyNote" style="margin-bottom:12px;">Loading...</p>
+            <div class="grid-2-equal" style="margin-bottom:0;">
+              <div>
+                <h3 style="color:#fff; font-size:15px; margin-bottom:10px;">River discharge (last 30 days, m³/s)</h3>
+                <div class="bar-chart" id="dischargeChart" style="height:240px;"></div>
+                <p class="muted" style="font-size:12px; margin-top:8px;">Source: Open-Meteo Flood API (GloFAS). Live fetched.</p>
+              </div>
+              <div>
+                <h3 style="color:#fff; font-size:15px; margin-bottom:10px;">Precipitation (last 30 days, mm)</h3>
+                <div class="bar-chart" id="rainChart" style="height:240px;"></div>
+                <p class="muted" style="font-size:12px; margin-top:8px;">Source: Open-Meteo Archive/Forecast API. Live fetched.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Recent daily values (live)</h2>
+              <p id="tableSubtitle">Last 14 days for selected station</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>River discharge (m³/s)</th>
+                    <th>Precipitation (mm)</th>
+                    <th>Risk (reference)</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <tr><td colspan="4" class="muted">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Notable flood events (reference)</h2>
+              <p>Simplified examples of past flood impacts in Nepal (context only)</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Location</th>
+                    <th>River/system</th>
+                    <th>Impact (summary)</th>
+                    <th>Severity</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTable"></tbody>
+              </table>
+            </div>
+            <p class="muted" style="font-size:12px; margin-top:10px;">Event summaries are simplified for awareness, not official records.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Download report</h2>
+              <p>Export the currently loaded live station data</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <p class="muted" style="margin-bottom:14px;">Downloads the live-fetched data currently shown for the selected station (CSV).</p>
+            <button class="btn btn-outline" id="downloadBtn">Download CSV (current station)</button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">FloodGuard AI &bull; Live weather: Open-Meteo &bull; River discharge: Open-Meteo Flood API (GloFAS) &bull; Prototype</footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    var FLOOD_HISTORY = [
+      { year: 2017, location: "Terai plains (multiple districts)", river: "Koshi/Narayani systems", impact: "Widespread flooding affected homes, roads and farmland.", severity: "Critical" },
+      { year: 2019, location: "Kailali / Kanchanpur", river: "Karnali/Mohana", impact: "Flash flooding displaced families and damaged infrastructure.", severity: "High" },
+      { year: 2021, location: "Melamchi area", river: "Melamchi River", impact: "Destructive flood event impacted settlements and bridges.", severity: "Critical" },
+      { year: 2024, location: "Kathmandu Valley", river: "Bagmati/Bishnumati", impact: "Urban flooding caused transport disruption and property damage.", severity: "Moderate" }
+    ];
+    var currentHistory = { station: null, rows: [] };
+
+    function renderEvents() {
+      var html = "";
+      for (var i = 0; i < FLOOD_HISTORY.length; i++) {
+        var e = FLOOD_HISTORY[i];
+        html += "<tr><td><strong style='color:#fff;'>" + e.year + "</strong></td><td>" + e.location + "</td><td class='muted'>" + e.river + "</td><td>" + e.impact + "</td><td><span class='" + riskClass(e.severity) + "'>" + e.severity + "</span></td></tr>";
+      }
+      document.getElementById("eventsTable").innerHTML = html;
+    }
+
+    function renderBarChart(containerId, labels, values, maxVal, color) {
+      var el = document.getElementById(containerId);
+      var html = "";
+      var step = Math.ceil(labels.length / 15); // limit bars so it fits
+      for (var i = 0; i < labels.length; i += step) {
+        // average bucket
+        var sum = 0, count = 0, label = labels[i];
+        for (var j = i; j < Math.min(i + step, labels.length); j++) { sum += (values[j] || 0); count++; }
+        var v = sum / (count || 1);
+        var h = maxVal > 0 ? Math.max((v / maxVal) * 100, 2) : 2;
+        var showLabel = label.slice(5); // MM-DD
+        html += '<div class="bar-wrap">';
+        html += '  <div class="bar-value">' + (Math.round(v * 10) / 10) + '</div>';
+        html += '  <div class="bar" style="height:' + h + '%; background:' + color + ';"></div>';
+        html += '  <div class="bar-label" style="font-size:10px;">' + showLabel + '</div>';
+        html += '</div>';
+      }
+      el.innerHTML = html || '<p class="muted">No data.</p>';
+    }
+
+    function loadHistory() {
+      var id = document.getElementById("stationSelect").value;
+      var station = null;
+      for (var i = 0; i < STATIONS.length; i++) if (STATIONS[i].id === id) station = STATIONS[i];
+      if (!station) return;
+
+      document.getElementById("historyNote").textContent = "Loading live historical data for " + station.name + "...";
+      document.getElementById("dataStatus").textContent = "Loading historical data...";
+      document.getElementById("dataStatus").style.color = "#fde68a";
+
+      var end = new Date();
+      var start = new Date();
+      start.setDate(end.getDate() - 30);
+      var startStr = start.toISOString().slice(0,10);
+      var endStr = end.toISOString().slice(0,10);
+
+      var floodUrl = "https://flood-api.open-meteo.com/v1/flood?latitude=" + station.lat + "&longitude=" + station.lng +
+        "&daily=river_discharge&start_date=" + startStr + "&end_date=" + endStr;
+      // precipitation: use forecast API with past days (up to ~92) for simplicity
+      var rainUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + station.lat + "&longitude=" + station.lng +
+        "&daily=precipitation_sum&past_days=30&forecast_days=1&timezone=auto";
+
+      Promise.all([
+        fetch(floodUrl).then(function(r){ if(!r.ok) throw new Error("flood api " + r.status); return r.json(); }),
+        fetch(rainUrl).then(function(r){ if(!r.ok) throw new Error("weather api " + r.status); return r.json(); })
+      ]).then(function(res) {
+        var flood = res[0];
+        var weather = res[1];
+
+        var dates = (flood.daily && flood.daily.time) ? flood.daily.time : [];
+        var discharge = (flood.daily && flood.daily.river_discharge) ? flood.daily.river_discharge : [];
+        var rainDates = (weather.daily && weather.daily.time) ? weather.daily.time : [];
+        var rainVals = (weather.daily && weather.daily.precipitation_sum) ? weather.daily.precipitation_sum : [];
+
+        // build rain lookup by date
+        var rainByDate = {};
+        for (var r = 0; r < rainDates.length; r++) rainByDate[rainDates[r]] = rainVals[r];
+
+        var rows = [];
+        for (var i = 0; i < dates.length; i++) {
+          var d = dates[i];
+          var dis = discharge[i] == null ? 0 : discharge[i];
+          var rain = rainByDate[d] == null ? 0 : rainByDate[d];
+          // simple risk from discharge against reference
+          var ref = DISCHARGE_REF[station.id] || {warning: station.warning, danger: station.danger};
+          var ratio = dis / (ref.danger || 1);
+          var risk = ratio >= 1 ? "Critical" : ratio >= 0.9 ? "High" : ratio >= 0.75 ? "Moderate" : "Low";
+          rows.push({ date: d, discharge: dis, rain: rain, risk: risk });
+        }
+
+        currentHistory = { station: station, rows: rows };
+
+        // charts
+        var maxDis = 1;
+        var maxRain = 1;
+        for (var k = 0; k < rows.length; k++) {
+          if (rows[k].discharge > maxDis) maxDis = rows[k].discharge;
+          if (rows[k].rain > maxRain) maxRain = rows[k].rain;
+        }
+        renderBarChart("dischargeChart", rows.map(function(x){return x.date;}), rows.map(function(x){return x.discharge;}), maxDis * 1.1, "linear-gradient(180deg,#5bb3ff,#2a7fd6)");
+        renderBarChart("rainChart", rows.map(function(x){return x.date;}), rows.map(function(x){return x.rain;}), Math.max(maxRain * 1.1, 10), "linear-gradient(180deg,#7dd3a8,#2f9e72)");
+
+        // table (last 14 days, newest first)
+        var tbody = document.getElementById("historyTableBody");
+        var html = "";
+        var startIdx = Math.max(0, rows.length - 14);
+        for (var t = rows.length - 1; t >= startIdx; t--) {
+          var row = rows[t];
+          html += "<tr>";
+          html += "<td>" + row.date + "</td>";
+          html += "<td><strong style='color:#fff;'>" + (Math.round(row.discharge * 10) / 10).toLocaleString() + "</strong></td>";
+          html += "<td>" + (Math.round(row.rain * 10) / 10) + " mm</td>";
+          html += "<td><span class='" + riskClass(row.risk) + "'>" + row.risk + "</span></td>";
+          html += "</tr>";
+        }
+        tbody.innerHTML = html || '<tr><td colspan="4" class="muted">No data returned.</td></tr>';
+
+        document.getElementById("tableSubtitle").textContent = "Last 14 days for " + station.name + " (" + station.river + ")";
+        document.getElementById("historyNote").textContent = "Showing live-fetched data for " + station.name + " (" + station.river + "). Discharge: GloFAS/Open-Meteo Flood API. Precipitation: Open-Meteo.";
+        setDataStatus("Live historical data loaded for " + station.name + ".", false);
+      }).catch(function(err) {
+        console.error(err);
+        document.getElementById("historyNote").textContent = "Could not load live historical data. Check your internet connection and try again.";
+        setDataStatus("Could not load historical data: " + err.message, true);
+        document.getElementById("historyTableBody").innerHTML = '<tr><td colspan="4" class="muted">Failed to load live data.</td></tr>';
+      });
+    }
+
+    function downloadCSV() {
+      if (!currentHistory.rows.length) { alert("Load station history first."); return; }
+      var s = currentHistory.station;
+      var lines = ["date,station,river,discharge_m3s,precipitation_mm,reference_risk,source"];
+      for (var i = 0; i < currentHistory.rows.length; i++) {
+        var r = currentHistory.rows[i];
+        lines.push([r.date, '"' + s.name + '"', '"' + s.river + '"', r.discharge, r.rain, r.risk, "Open-Meteo Flood API (GloFAS) / Open-Meteo Forecast API"].join(","));
+      }
+      var blob = new Blob([lines.join("\n")], {type: "text/csv"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "floodguard-history-" + s.id + ".csv";
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function initHistoryPage() {
+      renderEvents();
+      var sel = document.getElementById("stationSelect");
+      for (var i = 0; i < STATIONS.length; i++) {
+        var opt = document.createElement("option");
+        opt.value = STATIONS[i].id;
+        opt.textContent = STATIONS[i].name + " - " + STATIONS[i].river;
+        sel.appendChild(opt);
+      }
+      sel.value = "KAN-004";
+      document.getElementById("loadBtn").addEventListener("click", loadHistory);
+      document.getElementById("downloadBtn").addEventListener("click", downloadCSV);
+
+      // also load live station list for nav badge consistency
+      loadLiveData().then(function(){
+        var active = STATIONS.filter(function(s){ var r=getRisk(s); return r==="High"||r==="Critical"; }).length;
+        var badge = document.getElementById("navAlertBadge");
+        if (badge) badge.textContent = active + " active";
+      });
+      loadHistory();
+    }
+
+    document.addEventListener("DOMContentLoaded", initHistoryPage);
+  </script>
+</body>
+</html>

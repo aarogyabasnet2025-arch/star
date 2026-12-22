@@ -1,0 +1,350 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alert System - FloodGuard AI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">&#9875;</div>
+        <div>
+          <h1>FloodGuard AI</h1>
+          <p>Nepal Early Warning</p>
+        </div>
+      </div>
+      <div class="nav-label">Platform</div>
+      <nav class="nav">
+        <a href="index.html">Dashboard</a>
+        <a href="monitoring.html">Flood Monitoring</a>
+        <a href="prediction.html">AI Prediction</a>
+        <a href="map.html">Live Flood Map</a>
+        <a href="alerts.html" class="active">Alert System <span class="badge" id="navAlertBadge">...</span></a>
+        <a href="history.html">Historical Data</a>
+        <a href="about.html">About</a>
+      </nav>
+      <div class="sidebar-note">
+        <strong style="color:#6ee7b7;">Live data mode</strong>
+        Alerts are generated from live river/rainfall readings (reference thresholds). Notifications are demo-only.
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="mobile-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">&#9776;</button>
+        <div class="m-title">FloodGuard AI</div>
+        <div style="font-size:12px;color:#6ee7b7;">Live data</div>
+      </div>
+
+      <header class="topbar">
+        <div>
+          <div class="tagline">Warnings & notifications</div>
+          <div class="sub">Alerts generated from live station conditions</div>
+        </div>
+        <div class="topbar-right">
+          <div>Data status</div>
+          <div class="time"><span id="dataStatus" style="color:#fde68a;">Loading live data...</span></div>
+        </div>
+      </header>
+
+      <main class="content">
+        <p class="page-label">Warnings & notifications</p>
+        <h2 class="page-title">Alert System</h2>
+        <p class="page-desc">View flood warnings generated from live river discharge and rainfall data. The notification composer is a demo interface (no real SMS sent).</p>
+
+        <div class="demo-banner" id="liveBanner">
+          <strong>Live data:</strong> Loading weather and river discharge data...
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <button class="btn btn-outline" id="refreshBtn">Refresh live data</button>
+        </div>
+
+        <div class="cards">
+          <div class="card danger">
+            <div class="card-label">Active alerts</div>
+            <div class="card-value" id="aActive">--</div>
+            <div class="card-note">Require attention now</div>
+          </div>
+          <div class="card warn">
+            <div class="card-label">Monitoring</div>
+            <div class="card-value" id="aMonitor">--</div>
+            <div class="card-note">Being watched for escalation</div>
+          </div>
+          <div class="card good">
+            <div class="card-label">Cleared / Low</div>
+            <div class="card-value" id="aCleared">--</div>
+            <div class="card-note">No elevated risk</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Stations covered</div>
+            <div class="card-value" id="aAreas">--</div>
+            <div class="card-note">Monitored locations</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Flood warnings (live-generated)</h2>
+                <p>Based on current live readings and reference thresholds</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="row" style="margin-bottom:16px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label for="severityFilter">Severity</label>
+                  <select id="severityFilter">
+                    <option value="All">All severities</option>
+                    <option value="Low">Low</option>
+                    <option value="Moderate">Moderate</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label for="statusFilter">Status</label>
+                  <select id="statusFilter">
+                    <option value="All">All statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Monitoring">Monitoring</option>
+                    <option value="Cleared">Cleared</option>
+                  </select>
+                </div>
+              </div>
+              <div id="alertsList"></div>
+              <p id="alertsEmpty" class="muted" style="display:none; padding:16px 0; text-align:center;">No alerts match the selected filters.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Alert details</h2>
+                <p>Selected warning</p>
+              </div>
+            </div>
+            <div class="panel-body" id="alertDetail"></div>
+          </div>
+        </div>
+
+        <div class="grid-2-equal">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Notification composer</h2>
+                <p>Prepare an SMS/email alert (demo interface)</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <form id="notifyForm">
+                <div class="field">
+                  <label for="channel">Channel</label>
+                  <select id="channel">
+                    <option value="SMS">SMS</option>
+                    <option value="Email">Email</option>
+                    <option value="SMS + Email">SMS + Email</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="audience">Audience</label>
+                  <input type="text" id="audience" value="District authorities & local responders">
+                </div>
+                <div class="field">
+                  <label for="area">Location / area</label>
+                  <input type="text" id="area" value="Selected station area">
+                </div>
+                <div class="field">
+                  <label for="msg">Message</label>
+                  <textarea id="msg" rows="4"></textarea>
+                  <p class="muted" style="font-size:12px; margin-top:6px;" id="charCount">0 characters</p>
+                </div>
+                <button type="submit" class="btn">Send notification (demo)</button>
+                <span id="sendStatus" style="margin-left:10px; font-size:13px; color:#6ee7b7;"></span>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Notification log</h2>
+                <p>Demo messages (not actually sent)</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="logList"></div>
+              <div class="info-box" style="margin-top:16px;">
+                <strong style="color:#fff;">SMS integration (production-ready structure)</strong>
+                <p style="margin-top:6px; font-size:13px; color:#9bb5d6;">Connect this interface to a backend endpoint (e.g. <code style="color:#b9d9ff;">/api/alerts/send</code>) that calls an SMS gateway such as Sparrow SMS (Nepal) or another provider. Never expose gateway keys in the frontend.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">FloodGuard AI &bull; Live weather: Open-Meteo &bull; River discharge: Open-Meteo Flood API (GloFAS) &bull; Prototype</footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    var selectedAlertId = null;
+    var logItems = [];
+
+    function buildAutoAlerts() {
+      var alerts = [];
+      for (var i = 0; i < STATIONS.length; i++) {
+        var s = STATIONS[i];
+        var r = getRisk(s);
+        if (r === "High" || r === "Critical" || (r === "Moderate" && s.trend === "rising")) {
+          alerts.push({
+            id: "AUTO-" + s.id,
+            title: r + " flood risk at " + s.name,
+            location: s.district + ", " + s.province,
+            river: s.river,
+            severity: r,
+            time: s.updated,
+            status: (r === "High" || r === "Critical") ? "Active" : "Monitoring",
+            message: "Live discharge is " + Math.round(s.discharge).toLocaleString() + " m³/s (reference danger " + Math.round(s.danger).toLocaleString() + " m³/s). Rainfall today: " + s.rain + " mm. Trend: " + s.trend + ". Source: Open-Meteo APIs.",
+            action: (r === "High" || r === "Critical") ? "Stay alert, avoid river banks, and follow local authority guidance." : "Monitor updates and prepare for possible worsening."
+          });
+        }
+      }
+      var rank = { Critical: 3, High: 2, Moderate: 1, Low: 0 };
+      alerts.sort(function(a,b){ return rank[b.severity] - rank[a.severity]; });
+      ALERTS.length = 0;
+      if (alerts.length === 0) {
+        ALERTS.push({ id:"AUTO-OK", title:"No elevated flood risk detected", location:"Monitored stations", river:"Multiple rivers", severity:"Low", time: new Date().toLocaleString(), status:"Cleared", message:"Current live readings do not cross the prototype warning thresholds.", action:"Continue routine monitoring." });
+      } else {
+        for (var j = 0; j < alerts.length; j++) ALERTS.push(alerts[j]);
+      }
+      return ALERTS;
+    }
+
+    function renderAlerts() {
+      var sev = document.getElementById("severityFilter").value;
+      var status = document.getElementById("statusFilter").value;
+      var list = document.getElementById("alertsList");
+      var html = "";
+      var count = 0;
+
+      if (!selectedAlertId && ALERTS.length) selectedAlertId = ALERTS[0].id;
+
+      for (var i = 0; i < ALERTS.length; i++) {
+        var a = ALERTS[i];
+        if (sev !== "All" && a.severity !== sev) continue;
+        if (status !== "All" && a.status !== status) continue;
+        count++;
+        var selectedStyle = a.id === selectedAlertId ? "border-color:#3ea0ff; background:#153868;" : "";
+        html += '<div class="alert-item" style="cursor:pointer;' + selectedStyle + '" onclick="selectAlert(\'' + a.id + '\')">';
+        html += '  <div class="alert-top"><h3>' + a.title + '</h3><span class="' + riskClass(a.severity) + '">' + a.severity + '</span></div>';
+        html += '  <p>' + a.location + ' &bull; ' + a.river + '</p>';
+        html += '  <div class="alert-meta">' + a.time + ' &bull; Status: <strong style="color:#d7e8ff;">' + a.status + '</strong></div>';
+        html += '</div>';
+      }
+
+      list.innerHTML = html;
+      document.getElementById("alertsEmpty").style.display = count === 0 ? "block" : "none";
+      renderDetail();
+    }
+
+    function selectAlert(id) { selectedAlertId = id; renderAlerts(); }
+
+    function renderDetail() {
+      var a = null;
+      for (var i = 0; i < ALERTS.length; i++) if (ALERTS[i].id === selectedAlertId) a = ALERTS[i];
+      if (!a) a = ALERTS[0];
+      if (!a) { document.getElementById("alertDetail").innerHTML = '<p class="muted">No alert selected.</p>'; return; }
+      var html = "";
+      html += '<p style="margin-bottom:8px;"><span class="' + riskClass(a.severity) + '">' + a.severity + '</span> <span class="muted" style="font-size:12px;">' + a.id + '</span></p>';
+      html += '<h3 style="color:#fff; font-size:20px; margin-bottom:6px;">' + a.title + '</h3>';
+      html += '<p class="muted" style="margin-bottom:14px;">' + a.location + ' &bull; ' + a.river + '</p>';
+      html += '<div class="info-box" style="margin-bottom:12px;"><div class="muted" style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">Message</div><p style="margin-top:6px; color:#d7e8ff;">' + a.message + '</p></div>';
+      html += '<div class="info-box" style="margin-bottom:12px;"><div class="muted" style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">Recommended action</div><p style="margin-top:6px; color:#d7e8ff;">' + a.action + '</p></div>';
+      html += '<p style="font-size:13px; color:#9bb5d6;"><strong style="color:#d7e8ff;">Issued:</strong> ' + a.time + '</p>';
+      html += '<p style="font-size:13px; color:#9bb5d6; margin-top:6px;"><strong style="color:#d7e8ff;">Status:</strong> ' + a.status + '</p>';
+      document.getElementById("alertDetail").innerHTML = html;
+
+      // prefill composer
+      document.getElementById("area").value = a.location;
+      document.getElementById("msg").value = "FloodGuard AI alert (" + a.severity + "): " + a.title + ". " + a.action;
+      updateCount();
+    }
+
+    function renderLog() {
+      var html = "";
+      if (logItems.length === 0) {
+        html = '<p class="muted" style="font-size:13px;">No demo messages sent yet.</p>';
+      }
+      for (var i = 0; i < logItems.length; i++) {
+        var l = logItems[i];
+        html += '<div class="alert-item">';
+        html += '  <div class="alert-top"><span style="font-size:12px; font-weight:bold; color:#a9d6ff; background:#1a4f8a; padding:2px 8px; border-radius:6px;">' + l.channel + '</span><span class="muted" style="font-size:12px;">' + l.time + '</span></div>';
+        html += '  <p style="color:#fff; margin-top:8px;">' + l.to + '</p>';
+        html += '  <p>' + l.preview + '</p>';
+        html += '</div>';
+      }
+      document.getElementById("logList").innerHTML = html;
+    }
+
+    function updateCount() {
+      var msg = document.getElementById("msg");
+      document.getElementById("charCount").textContent = msg.value.length + " characters (SMS works best under 160 characters)";
+    }
+
+    function refreshUI() {
+      buildAutoAlerts();
+      selectedAlertId = ALERTS.length ? ALERTS[0].id : null;
+      var active = 0, mon = 0, cleared = 0;
+      for (var i = 0; i < ALERTS.length; i++) {
+        if (ALERTS[i].status === "Active") active++;
+        if (ALERTS[i].status === "Monitoring") mon++;
+        if (ALERTS[i].status === "Cleared") cleared++;
+      }
+      document.getElementById("aActive").textContent = active;
+      document.getElementById("aMonitor").textContent = mon;
+      document.getElementById("aCleared").textContent = cleared;
+      document.getElementById("aAreas").textContent = STATIONS.length;
+      var badge = document.getElementById("navAlertBadge");
+      if (badge) badge.textContent = active + " active";
+      renderAlerts();
+      renderLog();
+    }
+
+    function initAlerts() {
+      document.getElementById("severityFilter").addEventListener("change", renderAlerts);
+      document.getElementById("statusFilter").addEventListener("change", renderAlerts);
+      document.getElementById("msg").addEventListener("input", updateCount);
+      document.getElementById("refreshBtn").addEventListener("click", function(){ loadLiveData().then(refreshUI); });
+
+      document.getElementById("notifyForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        var channel = document.getElementById("channel").value;
+        var audience = document.getElementById("audience").value;
+        var area = document.getElementById("area").value;
+        var text = document.getElementById("msg").value.trim();
+        if (!text) { alert("Please enter a message."); return; }
+        var statusEl = document.getElementById("sendStatus");
+        statusEl.textContent = "Sending (demo)...";
+        setTimeout(function() {
+          logItems.unshift({ time: new Date().toLocaleString(), channel: channel, to: audience + " (" + area + ")", preview: text.length > 90 ? text.substring(0, 90) + "..." : text });
+          renderLog();
+          statusEl.textContent = "Demo notification logged (no real message sent).";
+          setTimeout(function(){ statusEl.textContent = ""; }, 3000);
+        }, 500);
+      });
+
+      refreshUI();
+      loadLiveData().then(refreshUI);
+    }
+
+    document.addEventListener("DOMContentLoaded", initAlerts);
+  </script>
+</body>
+</html>

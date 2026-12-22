@@ -1,0 +1,194 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - FloodGuard AI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">&#9875;</div>
+        <div>
+          <h1>FloodGuard AI</h1>
+          <p>Nepal Early Warning</p>
+        </div>
+      </div>
+      <div class="nav-label">Platform</div>
+      <nav class="nav">
+        <a href="index.html">Dashboard</a>
+        <a href="monitoring.html">Flood Monitoring</a>
+        <a href="prediction.html">AI Prediction</a>
+        <a href="map.html">Live Flood Map</a>
+        <a href="alerts.html">Alert System <span class="badge" id="navAlertBadge">...</span></a>
+        <a href="history.html">Historical Data</a>
+        <a href="about.html" class="active">About</a>
+      </nav>
+      <div class="sidebar-note">
+        <strong style="color:#6ee7b7;">Live data mode</strong>
+        Weather and river discharge are fetched from live public APIs.
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="mobile-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">&#9776;</button>
+        <div class="m-title">FloodGuard AI</div>
+        <div style="font-size:12px;color:#6ee7b7;">Live data</div>
+      </div>
+
+      <header class="topbar">
+        <div>
+          <div class="tagline">About the project</div>
+          <div class="sub">Purpose, data sources and safety information</div>
+        </div>
+        <div class="topbar-right">
+          <div>Data status</div>
+          <div class="time"><span id="dataStatus" style="color:#fde68a;">Loading live data...</span></div>
+        </div>
+      </header>
+
+      <main class="content">
+        <p class="page-label">About the project</p>
+        <h2 class="page-title">About FloodGuard AI</h2>
+        <p class="page-desc">FloodGuard AI is a flood prediction and early warning platform concept for Nepal. It brings together river conditions, rainfall and risk assessment in one clear dashboard.</p>
+
+        <div class="demo-banner" id="liveBanner">
+          <strong>Live data:</strong> This site fetches live weather and river discharge from public APIs. Risk scoring and alert thresholds are prototype/reference logic.
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Our mission</h2>
+                <p>Why FloodGuard AI exists</p>
+              </div>
+            </div>
+            <div class="panel-body" style="color:#c9daef; font-size:15px; line-height:1.8;">
+              <p style="margin-bottom:14px;">Nepal faces recurring flood risk every monsoon season, especially across the Terai plains and river valleys. Floods can develop quickly, and timely, clear information can save lives and reduce damage.</p>
+              <p style="margin-bottom:14px;"><strong style="color:#fff;">FloodGuard AI</strong> aims to make flood risk easier to understand by combining key signals &mdash; rainfall, river discharge, rate of rise and weather conditions &mdash; into a single, accessible view for communities, local authorities and responders.</p>
+              <p>The platform is built around three principles: <strong style="color:#fff;">clarity</strong> (simple risk levels and actionable guidance), <strong style="color:#fff;">transparency</strong> (clear about data sources and limitations), and <strong style="color:#fff;">preparedness</strong> (help people act before water reaches dangerous levels).</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Live data sources</h2>
+                <p>What is live right now</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <ul class="check-list">
+                <li><strong style="color:#fff;">Rainfall / weather (live):</strong> Open-Meteo Forecast API (current conditions and daily precipitation for station coordinates).</li>
+                <li><strong style="color:#fff;">River discharge (live):</strong> Open-Meteo Flood API (GloFAS model river discharge for station coordinates).</li>
+                <li><strong style="color:#fff;">Map tiles:</strong> OpenStreetMap.</li>
+              </ul>
+              <div class="warn-box" style="margin-top:14px;">
+                <strong>Important limitation:</strong> This prototype does not connect directly to Nepal DHM physical gauge sensors. River values shown are live model/API discharge (GloFAS) and warning/danger thresholds are reference values for demonstration. For official operational use, integrate DHM sensor feeds and calibrated local thresholds.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>How flood prediction works</h2>
+              <p>A simple view of the process</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="cards" style="margin-bottom:16px;">
+              <div class="card">
+                <div class="card-label" style="color:#7fc0ff; font-weight:bold;">1. Collect</div>
+                <p style="color:#d7e8ff; font-size:14px; margin-top:8px;">Live APIs provide rainfall and river discharge data for monitored locations.</p>
+              </div>
+              <div class="card">
+                <div class="card-label" style="color:#7fc0ff; font-weight:bold;">2. Monitor</div>
+                <p style="color:#d7e8ff; font-size:14px; margin-top:8px;">Readings are tracked to spot rising discharge, heavy rain and threshold crossings.</p>
+              </div>
+              <div class="card">
+                <div class="card-label" style="color:#7fc0ff; font-weight:bold;">3. Assess risk</div>
+                <p style="color:#d7e8ff; font-size:14px; margin-top:8px;">A demo formula combines rainfall, river level/discharge, rise rate, soil saturation and forecast.</p>
+              </div>
+              <div class="card">
+                <div class="card-label" style="color:#7fc0ff; font-weight:bold;">4. Warn & act</div>
+                <p style="color:#d7e8ff; font-size:14px; margin-top:8px;">The system shows risk levels and recommended actions so people can prepare early.</p>
+              </div>
+            </div>
+            <div class="info-box">
+              <strong style="color:#fff;">About the "AI" in FloodGuard AI:</strong> The current prediction page uses a transparent, weighted demo formula (not a validated machine-learning model). A production version should use a calibrated ML/hydrological model trained on local historical data and reviewed by experts.
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-equal">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Key features</h2>
+                <p>What this platform brings together</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <ul class="check-list">
+                <li>Live river discharge & rainfall monitoring (Open-Meteo APIs)</li>
+                <li>Explainable flood risk prediction interface</li>
+                <li>Interactive map of stations and reference risk areas</li>
+                <li>Auto-generated alerts based on live readings</li>
+                <li>Historical data view with live-fetched API records</li>
+                <li>Action-oriented safety guidance</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Flood safety information</h2>
+                <p>General guidance for communities</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="info-box" style="margin-bottom:12px;">
+                <strong style="color:#fff;">Before a flood</strong>
+                <p style="margin-top:6px; font-size:13px; color:#c9daef;">Know your local risk and evacuation routes. Keep an emergency kit ready (water, food, medicines, torch, documents). Store valuables higher up.</p>
+              </div>
+              <div class="info-box" style="margin-bottom:12px;">
+                <strong style="color:#fff;">During a flood</strong>
+                <p style="margin-top:6px; font-size:13px; color:#c9daef;">Move to higher ground. Do not walk, swim or drive through flood water. Follow instructions from local authorities and disaster teams.</p>
+              </div>
+              <div class="info-box" style="margin-bottom:12px;">
+                <strong style="color:#fff;">After a flood</strong>
+                <p style="margin-top:6px; font-size:13px; color:#c9daef;">Return only when authorities say it is safe. Avoid damaged bridges and roads. Drink safe water and watch for waterborne illness.</p>
+              </div>
+              <div class="warn-box">
+                <strong>For real emergencies in Nepal:</strong> contact local authorities and emergency services. Follow official warnings from DHM and NDRRMA.
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">FloodGuard AI &bull; Live weather: Open-Meteo &bull; River discharge: Open-Meteo Flood API (GloFAS) &bull; Prototype</footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Load live data so the status/badge reflects real state
+    document.addEventListener("DOMContentLoaded", function() {
+      loadLiveData().then(function() {
+        var active = STATIONS.filter(function(s){ var r=getRisk(s); return r==="High"||r==="Critical"; }).length;
+        var badge = document.getElementById("navAlertBadge");
+        if (badge) badge.textContent = active + " active";
+      });
+    });
+  </script>
+</body>
+</html>

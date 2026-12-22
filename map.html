@@ -1,0 +1,197 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Flood Map - FloodGuard AI</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">&#9875;</div>
+        <div>
+          <h1>FloodGuard AI</h1>
+          <p>Nepal Early Warning</p>
+        </div>
+      </div>
+      <div class="nav-label">Platform</div>
+      <nav class="nav">
+        <a href="index.html">Dashboard</a>
+        <a href="monitoring.html">Flood Monitoring</a>
+        <a href="prediction.html">AI Prediction</a>
+        <a href="map.html" class="active">Live Flood Map</a>
+        <a href="alerts.html">Alert System <span class="badge" id="navAlertBadge">...</span></a>
+        <a href="history.html">Historical Data</a>
+        <a href="about.html">About</a>
+      </nav>
+      <div class="sidebar-note">
+        <strong style="color:#6ee7b7;">Live data mode</strong>
+        Station markers use live rainfall and river discharge from Open-Meteo APIs.
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="mobile-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">&#9776;</button>
+        <div class="m-title">FloodGuard AI</div>
+        <div style="font-size:12px;color:#6ee7b7;">Live data</div>
+      </div>
+
+      <header class="topbar">
+        <div>
+          <div class="tagline">Geographic situational view</div>
+          <div class="sub">Live station conditions across Nepal</div>
+        </div>
+        <div class="topbar-right">
+          <div>Data status</div>
+          <div class="time"><span id="dataStatus" style="color:#fde68a;">Loading live data...</span></div>
+        </div>
+      </header>
+
+      <main class="content">
+        <p class="page-label">Geographic situational view</p>
+        <h2 class="page-title">Live Flood Map</h2>
+        <p class="page-desc">Interactive map of Nepal showing monitored stations with live rainfall and river discharge data. Click a marker for details.</p>
+
+        <div class="demo-banner" id="liveBanner">
+          <strong>Live data:</strong> Loading weather and river discharge data...
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <button class="btn btn-outline" id="refreshBtn">Refresh live data</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Nepal flood monitoring map</h2>
+                <p>Live stations and indicative flood-prone zones</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="map"></div>
+              <div class="map-legend">
+                <span><span class="dot" style="background:#34d399;"></span>Low</span>
+                <span><span class="dot" style="background:#facc15;"></span>Moderate</span>
+                <span><span class="dot" style="background:#fb923c;"></span>High</span>
+                <span><span class="dot" style="background:#f87171;"></span>Critical</span>
+                <span class="muted" style="margin-left:auto;">Click markers for live details</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Stations on map</h2>
+                <p>Live readings and current risk</p>
+              </div>
+            </div>
+            <div class="panel-body" id="mapStationList" style="max-height:520px; overflow:auto;">
+              <p class="muted">Loading...</p>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">FloodGuard AI &bull; Live weather: Open-Meteo &bull; River discharge: Open-Meteo Flood API (GloFAS) &bull; Map &copy; OpenStreetMap contributors</footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    var map;
+    var markersLayer;
+
+    function initMapPage() {
+      map = L.map('map').setView([28.2, 84.0], 7);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      // Flood-prone areas (illustrative reference zones)
+      var areas = [
+        { name: "Koshi floodplain (Sunsari/Saptari)", lat: 26.65, lng: 86.9, radius: 28000, risk: "High", note: "Historically flood-prone lowland near Koshi embankments." },
+        { name: "Lower Karnali / Geruwa (Bardiya/Kailali)", lat: 28.45, lng: 81.35, radius: 26000, risk: "High", note: "Low-lying Terai area exposed to Karnali overflow." },
+        { name: "West Rapti floodplain (Banke)", lat: 27.95, lng: 82.25, radius: 22000, risk: "Moderate", note: "Seasonal flooding risk during intense monsoon rainfall." },
+        { name: "Bagmati urban corridor (Kathmandu)", lat: 27.69, lng: 85.33, radius: 8000, risk: "Moderate", note: "Urban waterlogging and riverbank overflow risk." },
+        { name: "Narayani riverine areas (Chitwan)", lat: 27.62, lng: 84.45, radius: 18000, risk: "Low", note: "Monitored area; risk rises with sustained upstream rainfall." }
+      ];
+
+      for (var a = 0; a < areas.length; a++) {
+        var area = areas[a];
+        var color = riskColor(area.risk);
+        L.circle([area.lat, area.lng], {
+          radius: area.radius,
+          color: color,
+          fillColor: color,
+          fillOpacity: 0.10,
+          weight: 2
+        }).addTo(map).bindPopup(
+          "<strong>" + area.name + "</strong><br>" +
+          "Reference risk: <span style='color:" + color + ";font-weight:bold;'>" + area.risk + "</span><br>" +
+          "<span style='color:#555;'>" + area.note + "</span><br>" +
+          "<small><em>Illustrative reference zone (not official boundary)</em></small>"
+        );
+      }
+
+      markersLayer = L.layerGroup().addTo(map);
+      renderMarkers();
+      loadLiveData().then(function(){ renderMarkers(); updateBadge(); });
+      document.getElementById("refreshBtn").addEventListener("click", function(){ loadLiveData().then(function(){ renderMarkers(); updateBadge(); }); });
+    }
+
+    function renderMarkers() {
+      markersLayer.clearLayers();
+      var listHtml = "";
+      for (var i = 0; i < STATIONS.length; i++) {
+        var s = STATIONS[i];
+        var risk = getRisk(s);
+        var color2 = riskColor(risk);
+
+        var marker = L.circleMarker([s.lat, s.lng], {
+          radius: 9,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: color2,
+          fillOpacity: 0.95
+        }).addTo(markersLayer);
+
+        marker.bindPopup(
+          "<strong>" + s.name + "</strong><br>" +
+          s.river + "<br>" +
+          "Discharge (live): <strong>" + Math.round(s.discharge).toLocaleString() + " m³/s</strong><br>" +
+          "Reference danger: " + Math.round(s.danger).toLocaleString() + " m³/s<br>" +
+          "Rainfall today (live): <strong>" + s.rain + " mm</strong><br>" +
+          "Trend: <strong>" + s.trend + "</strong><br>" +
+          "Risk: <span style='color:" + color2 + ";font-weight:bold;'>" + risk + "</span><br>" +
+          "<small>Updated: " + s.updated + " (Open-Meteo)</small>"
+        );
+
+        listHtml += '<div class="alert-item" style="cursor:pointer;" onclick="focusStation(' + s.lat + ',' + s.lng + ')">';
+        listHtml += '  <div class="alert-top"><h3 style="font-size:14px;">' + s.name + '</h3><span class="' + riskClass(risk) + '">' + risk + '</span></div>';
+        listHtml += '  <p>' + s.river + ' &bull; ' + Math.round(s.discharge).toLocaleString() + ' m³/s &bull; ' + s.rain + ' mm rain</p>';
+        listHtml += '  <div class="alert-meta">' + s.status + ' &bull; ' + s.updated + '</div>';
+        listHtml += '</div>';
+      }
+      document.getElementById("mapStationList").innerHTML = listHtml;
+    }
+
+    function focusStation(lat, lng) { if (map) map.setView([lat, lng], 9); }
+    function updateBadge() {
+      var active = STATIONS.filter(function(s){ var r=getRisk(s); return r==="High"||r==="Critical"; }).length;
+      var badge = document.getElementById("navAlertBadge");
+      if (badge) badge.textContent = active + " active";
+    }
+
+    document.addEventListener("DOMContentLoaded", initMapPage);
+  </script>
+</body>
+</html>

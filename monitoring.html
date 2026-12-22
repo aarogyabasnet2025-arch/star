@@ -1,0 +1,265 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flood Monitoring - FloodGuard AI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">&#9875;</div>
+        <div>
+          <h1>FloodGuard AI</h1>
+          <p>Nepal Early Warning</p>
+        </div>
+      </div>
+      <div class="nav-label">Platform</div>
+      <nav class="nav">
+        <a href="index.html">Dashboard</a>
+        <a href="monitoring.html" class="active">Flood Monitoring</a>
+        <a href="prediction.html">AI Prediction</a>
+        <a href="map.html">Live Flood Map</a>
+        <a href="alerts.html">Alert System <span class="badge" id="navAlertBadge">...</span></a>
+        <a href="history.html">Historical Data</a>
+        <a href="about.html">About</a>
+      </nav>
+      <div class="sidebar-note">
+        <strong style="color:#6ee7b7;">Live data mode</strong>
+        River discharge and rainfall are fetched from live public APIs (Open-Meteo / GloFAS).
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="mobile-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">&#9776;</button>
+        <div class="m-title">FloodGuard AI</div>
+        <div style="font-size:12px;color:#6ee7b7;">Live data</div>
+      </div>
+
+      <header class="topbar">
+        <div>
+          <div class="tagline">River & rainfall monitoring</div>
+          <div class="sub">Track live river discharge and rainfall across Nepal</div>
+        </div>
+        <div class="topbar-right">
+          <div>Data status</div>
+          <div class="time"><span id="dataStatus" style="color:#fde68a;">Loading live data...</span></div>
+        </div>
+      </header>
+
+      <main class="content">
+        <p class="page-label">River & rainfall monitoring</p>
+        <h2 class="page-title">Flood Monitoring</h2>
+        <p class="page-desc">Monitor live river discharge and rainfall across Nepal. Data is pulled from Open-Meteo APIs and shown per station.</p>
+
+        <div class="demo-banner" id="liveBanner">
+          <strong>Live data:</strong> Loading weather and river discharge data...
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <button class="btn btn-outline" id="refreshBtn">Refresh live data</button>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <div class="card-label">Stations monitored</div>
+            <div class="card-value" id="mTotal">8</div>
+            <div class="card-note">Across major river basins</div>
+          </div>
+          <div class="card good">
+            <div class="card-label">Stations loaded live</div>
+            <div class="card-value" id="mOnline">--</div>
+            <div class="card-note" id="mOnlineNote">Loading...</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Highest rainfall (today)</div>
+            <div class="card-value" id="mRain">-- <span>mm</span></div>
+            <div class="card-note" id="mRainNote">Live from Open-Meteo</div>
+          </div>
+          <div class="card warn">
+            <div class="card-label">Stations above warning</div>
+            <div class="card-value" id="mWarn">--</div>
+            <div class="card-note">Above reference warning threshold</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>River discharge by station</h2>
+                <p>Live discharge vs reference danger threshold (m³/s)</p>
+              </div>
+            </div>
+            <div class="panel-body" id="levelBars"><p class="muted">Loading...</p></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Station status</h2>
+                <p>Live data feed status per station</p>
+              </div>
+            </div>
+            <div class="panel-body" id="sensorList"><p class="muted">Loading...</p></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Station readings (live)</h2>
+              <p>Live discharge and rainfall from Open-Meteo APIs</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="row" style="margin-bottom:16px;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="searchInput">Search station, river or district</label>
+                <input type="text" id="searchInput" placeholder="Type to search...">
+              </div>
+              <div class="field" style="margin-bottom:0; max-width:260px;">
+                <label for="provinceFilter">Province</label>
+                <select id="provinceFilter">
+                  <option value="All">All provinces</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Station</th>
+                    <th>River</th>
+                    <th>Discharge (live)</th>
+                    <th>Warning / Danger (ref)</th>
+                    <th>Rainfall today</th>
+                    <th>Trend</th>
+                    <th>Risk</th>
+                    <th>Updated</th>
+                  </tr>
+                </thead>
+                <tbody id="monitorTable"></tbody>
+              </table>
+            </div>
+            <p id="noResults" class="muted" style="display:none; padding:20px 0; text-align:center;">No stations match your filter.</p>
+            <p class="muted" style="font-size:12px; margin-top:10px;">Discharge source: Open-Meteo Flood API (GloFAS model). Rainfall source: Open-Meteo Forecast API. Warning/danger are prototype reference thresholds.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">FloodGuard AI &bull; Live weather: Open-Meteo &bull; River discharge: Open-Meteo Flood API (GloFAS) &bull; Prototype</footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    function initMonitoring() {
+      var provinces = [];
+      for (var p = 0; p < STATIONS.length; p++) {
+        if (provinces.indexOf(STATIONS[p].province) === -1) provinces.push(STATIONS[p].province);
+      }
+      var sel = document.getElementById("provinceFilter");
+      // avoid duplicates on re-render
+      sel.innerHTML = '<option value="All">All provinces</option>';
+      for (var q = 0; q < provinces.length; q++) {
+        var opt = document.createElement("option");
+        opt.value = provinces[q];
+        opt.textContent = provinces[q];
+        sel.appendChild(opt);
+      }
+
+      function render() {
+        var online = 0, maxRain = 0, warnCount = 0, maxRainName = "";
+        for (var i = 0; i < STATIONS.length; i++) {
+          var s = STATIONS[i];
+          if (s.status === "online") online++;
+          if (s.rain > maxRain) { maxRain = s.rain; maxRainName = s.name; }
+          if (s.discharge >= s.warning) warnCount++;
+        }
+        document.getElementById("mTotal").textContent = STATIONS.length;
+        document.getElementById("mOnline").textContent = online + "/" + STATIONS.length;
+        document.getElementById("mOnlineNote").textContent = (STATIONS.length - online) + " could not load";
+        document.getElementById("mRain").innerHTML = maxRain + ' <span>mm</span>';
+        document.getElementById("mRainNote").textContent = maxRainName || "Live from Open-Meteo";
+        document.getElementById("mWarn").textContent = warnCount;
+        var activeAlerts = STATIONS.filter(function(s){ var r=getRisk(s); return r==="High"||r==="Critical"; }).length;
+        var badge = document.getElementById("navAlertBadge");
+        if (badge) badge.textContent = activeAlerts + " active";
+
+        // Bars
+        var bars = document.getElementById("levelBars");
+        var bhtml = "";
+        for (var j = 0; j < STATIONS.length; j++) {
+          var st = STATIONS[j];
+          var risk = getRisk(st);
+          var pct = Math.min((st.discharge / st.danger) * 100, 130);
+          var fillClass = risk === "Critical" ? "critical" : risk === "High" ? "high" : risk === "Moderate" ? "moderate" : "low";
+          bhtml += '<div class="level-row">';
+          bhtml += '  <div class="level-top"><span style="color:#e6effb;">' + st.river + '</span><span><strong style="color:#fff;">' + Math.round(st.discharge).toLocaleString() + ' m³/s</strong> <span class="muted">/ ' + Math.round(st.danger).toLocaleString() + '</span></span></div>';
+          bhtml += '  <div class="level-track"><div class="level-fill ' + fillClass + '" style="width:' + Math.min(pct,100) + '%"></div></div>';
+          bhtml += '</div>';
+        }
+        bars.innerHTML = bhtml;
+
+        // Sensor list
+        var sl = document.getElementById("sensorList");
+        var shtml = "";
+        for (var k = 0; k < STATIONS.length; k++) {
+          var ss = STATIONS[k];
+          var color = ss.status === "online" ? "#6ee7b7" : ss.status === "loading" ? "#fde047" : "#fca5a5";
+          shtml += '<div style="display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid #18345c;">';
+          shtml += '  <div><div style="color:#fff; font-size:14px;">' + ss.name + '</div><div class="muted" style="font-size:12px;">' + ss.river + '</div></div>';
+          shtml += '  <div style="text-align:right;"><div style="color:' + color + '; font-size:13px; font-weight:bold;">' + ss.status + '</div><div class="muted" style="font-size:11px;">' + ss.updated + '</div></div>';
+          shtml += '</div>';
+        }
+        sl.innerHTML = shtml;
+
+        renderTable();
+      }
+
+      function renderTable() {
+        var query = document.getElementById("searchInput").value.toLowerCase();
+        var prov = document.getElementById("provinceFilter").value;
+        var tbody = document.getElementById("monitorTable");
+        var html = "";
+        var count = 0;
+        for (var i = 0; i < STATIONS.length; i++) {
+          var st = STATIONS[i];
+          var hay = (st.name + " " + st.river + " " + st.district).toLowerCase();
+          if (query && hay.indexOf(query) === -1) continue;
+          if (prov !== "All" && st.province !== prov) continue;
+          count++;
+          var risk = getRisk(st);
+          var trendIcon = st.trend === "rising" ? "&#8593;" : st.trend === "falling" ? "&#8595;" : "&#8594;";
+          var trendColor = st.trend === "rising" ? "#fdba74" : st.trend === "falling" ? "#6ee7b7" : "#9bb5d6";
+          html += '<tr>';
+          html += '<td><strong style="color:#fff;">' + st.name + '</strong><div class="muted" style="font-size:12px;">' + st.district + '</div></td>';
+          html += '<td>' + st.river + '</td>';
+          html += '<td><strong style="color:#fff;">' + Math.round(st.discharge).toLocaleString() + ' m³/s</strong></td>';
+          html += '<td><span style="color:#fde68a;">' + Math.round(st.warning).toLocaleString() + '</span> / <span style="color:#fca5a5;">' + Math.round(st.danger).toLocaleString() + '</span></td>';
+          html += '<td>' + st.rain + ' mm</td>';
+          html += '<td style="color:' + trendColor + ';">' + trendIcon + ' ' + st.trend + '</td>';
+          html += '<td><span class="' + riskClass(risk) + '">' + risk + '</span></td>';
+          html += '<td class="muted">' + st.updated + '</td>';
+          html += '</tr>';
+        }
+        tbody.innerHTML = html;
+        document.getElementById("noResults").style.display = count === 0 ? "block" : "none";
+      }
+
+      document.getElementById("searchInput").addEventListener("input", renderTable);
+      document.getElementById("provinceFilter").addEventListener("change", renderTable);
+      document.getElementById("refreshBtn").addEventListener("click", function(){ loadLiveData().then(render); });
+
+      render();
+      loadLiveData().then(render);
+    }
+    document.addEventListener("DOMContentLoaded", initMonitoring);
+  </script>
+</body>
+</html>
